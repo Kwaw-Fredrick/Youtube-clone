@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import "./PlayVideo.css"
 import video1 from "../../assets/video.mp4"
 import like from "../../assets/like.png"
@@ -7,18 +7,35 @@ import share from "../../assets/share.png"
 import save from "../../assets/save.png"
 import jack from "../../assets/jack.png"
 import user_profile from "../../assets/user_profile.jpg"
+import { useState } from 'react'
+import { API_KEY, value_converter } from '../../data'
+import moment from 'moment'
 
-const PlayVideo = () => {
+const PlayVideo = ({videoId}) => {
+    const [apiData, setApiData] = useState(null)
+
+    const fetchVideoData= async() => {
+        //fetching video data
+        const videoDetails_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&id=${videoId}&key=${API_KEY}`
+        const response = await fetch(videoDetails_url)
+        const result = await response.json()
+        setApiData(result.items[0])
+    }
+
+    useEffect(() => {
+        fetchVideoData()
+    }, [])
   return (
     <div className="play-video">
-        <video src={video1} muted autoPlay controls></video>
-        <h3>Best site ever for better movies</h3>
+       {/*  <video src={video1} muted autoPlay controls></video> */}
+       <iframe src={`https://www.youtube.com/embed/${videoId}?autoplay=1`} frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <h3>{apiData ? apiData.snippet.title : "Title is here"}</h3>
         <div className="play-video-info">
-            <p>499.9k views &bull; 1 day ago</p>
-            <span><img src={like} alt="" />9k</span>
-            <span><img src={dislike} alt="" />8</span>
-            <span><img src={share} alt="" />445</span>
-            <span><img src={save} alt="" />700</span>
+            <p>{apiData ? value_converter(apiData.statistics.viewCount) : "244k"} views &bull; {moment(apiData.snippet.publishedAt).fromNow()}</p>
+            <span><img src={like} alt="" />{apiData? value_converter(apiData.statistics.likeCount) :"9k"}</span>
+            <span><img src={dislike} alt="" /></span>
+            <span><img src={share} alt="" /></span>
+            <span><img src={save} alt="" /></span>
         </div>
         <hr />
         <div className="publisher">
@@ -30,8 +47,7 @@ const PlayVideo = () => {
             <button>Subscribe</button>
         </div>
         <div className="vid-description">
-            <p>Easy to be learnt channel</p>
-            <p>Subscribe for any update for you</p>
+           <p>{apiData ? apiData.snippet.description : "description here" }</p>
             <hr />
             <h4>899 Comments</h4>
             <div className="comment">
